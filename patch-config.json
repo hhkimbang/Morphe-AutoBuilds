@@ -1,11 +1,36 @@
 {
   "patch_list": [
-    { "app_name": "tiktok", "source": "icysymmetra"},
-    { "app_name": "youtube", "source": "morphe" },
-    { "app_name": "youtube-music", "source": "morphe" },
-    { "app_name": "reddit", "source": "morphe" },
-    { "app_name": "instagram", "source": "piko" },
-    { "app_name": "pixiv", "source": "rookie" },
-    { "app_name": "x-new", "source": "piko-newx" }
+    {
+      "app_name": "tiktok",
+      "source": "icysymmetra"
+    },
+    {
+      "app_name": "youtube",
+      "source": "morphe"
+    },
+    {
+      "app_name": "youtube-music",
+      "source": "morphe"
+    },
+    {
+      "app_name": "reddit",
+      "source": "morphe"
+    },
+    {
+      "app_name": "instagram",
+      "source": "piko"
+    },
+    {
+      "app_name": "pixiv",
+      "source": "piracola"
+    },
+    {
+      "app_name": "x-new",
+      "source": "piko-dev"
+    },
+    {
+      "app_name": "threads",
+      "source": "chiggi"
+    }
   ]
 }

@@ -32,11 +32,20 @@
   {
     "app_name": "messenger",
     "source": "revanced",
+<<<<<<< HEAD
     "arches": ["arm64-v8a"]
   },
   {
     "app_name": "tiktok",
     "source": "icysymetra",
     "arches": ["arm64-v8a"]
+=======
+    "arches": ["arm64-v8a", "armeabi-v7a"]
+  },
+  {
+    "app_name": "mark",
+    "source": "paresh",
+    "arches": ["armeabi-v7a"]
+>>>>>>> upstream
   }
 ]
