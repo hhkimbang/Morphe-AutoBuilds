@@ -441,6 +441,17 @@ def find_release_page_from_main(
                     if result:
                         return result
 
+        # Thử URL release trực tiếp trước, tránh endpoint search hay bị challenge
+        if not build_number:
+            slug = config.get("release_prefix") or search_cfg["name"]
+            direct_url = (
+                f"{base_url}/apk/{config['org']}/{search_cfg['name']}/"
+                f"{slug}-{version.replace('.', '-')}-release/"
+            )
+            logging.info(f"Trying direct release URL: {direct_url}")
+            if _cf_get(direct_url).status_code == 200:
+                return direct_url
+
         # Step 3: Release-level search fallback for older versions off page 1
         ver_query = f"{version} build {build_number}" if (build_number and build_format == "build_suffix") else version
         queries = []
