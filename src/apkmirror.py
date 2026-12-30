@@ -487,6 +487,22 @@ def find_release_page_from_main(
         logging.debug(f"Error scraping main page for release URL: {e}")
         return None
 
+def _probe_direct_release(version: str, config: dict) -> str | None:
+    global _blocked_by_cloudflare
+    url = config.get("release_urls", {}).get(version)
+    if not url:
+        slug = config.get("release_prefix") or config["name"]
+        url = (f"{base_url}/apk/{config['org']}/{config['name']}/"
+               f"{slug}-{version.replace('.', '-')}-release/")
+    logging.info(f"Trying direct release URL: {url}")
+    try:
+        status = _cf_get(url).status_code
+        if status == 200:
+            return url
+        logging.info(f"Direct release URL returned {status}")
+    except ApkMirrorBlocked:
+        _blocked_by_cloudflare = False  # vẫn cho thử main page
+    return None
 def get_download_link(version: str, app_name: str, config: dict, arch: str = None) -> str:
     global _blocked_by_cloudflare
     _blocked_by_cloudflare = False
@@ -511,6 +527,8 @@ def get_download_link(version: str, app_name: str, config: dict, arch: str = Non
     build_number = None
     build_format = None
     
+    direct_url = _probe_direct_release(version, config)
+    
     # Check for parentheses format: "32.30.0(1575420)"
     build_match = re.search(r'\((\d+)\)$', version)
     if build_match:
@@ -525,10 +543,11 @@ def get_download_link(version: str, app_name: str, config: dict, arch: str = Non
             build_format = 'build_suffix'
             version = version[:build_match.start()]
         else:
-            # Try to fetch build number from APKMirror for this version
-            build_number, build_format = get_build_number_for_version(version, config)
-            if build_number:
-                logging.info(f"Found build number {build_number} for version {version} (format: {build_format})")
+            # Chỉ tải main page khi URL trực tiếp không dùng được
+            if not direct_url:
+                build_number, build_format = get_build_number_for_version(version, config)
+                if build_number:
+                    logging.info(f"Found build number {build_number} for version {version} (format: {build_format})")
 
     if _blocked_by_cloudflare:
         return None
@@ -541,7 +560,7 @@ def get_download_link(version: str, app_name: str, config: dict, arch: str = Non
     # This is more reliable than constructing URLs from config fields, because
     # APKMirror's actual URL slugs often differ from config values
     # (e.g., 'duolingo' slug vs 'duolingo-language-lessons' actual release name)
-    scraped_url = find_release_page_from_main(
+    scraped_url = direct_url or find_release_page_from_main(
         version, config, build_number, build_format, allow_prerelease=want_prerelease
     )
     def _has_version_token(text: str, ver: str) -> bool:
