@@ -441,16 +441,6 @@ def find_release_page_from_main(
                     if result:
                         return result
 
-        # Thử URL release trực tiếp trước, tránh endpoint search hay bị challenge
-        slug = config.get("release_prefix") or search_cfg["name"]
-        direct_url = (
-            f"{base_url}/apk/{config['org']}/{search_cfg['name']}/"
-            f"{slug}-{version.replace('.', '-')}-release/"
-        )
-        logging.info(f"Trying direct release URL: {direct_url}")
-        if _cf_get(direct_url).status_code == 200:
-            return direct_url
-
         # Step 3: Release-level search fallback for older versions off page 1
         ver_query = f"{version} build {build_number}" if (build_number and build_format == "build_suffix") else version
         queries = []
@@ -501,8 +491,10 @@ def _probe_direct_release(version: str, config: dict) -> str | None:
             return url
         logging.info(f"Direct release URL returned {status}")
     except ApkMirrorBlocked:
+        logging.info(f"Direct release URL failed")
         _blocked_by_cloudflare = False  # vẫn cho thử main page
     return None
+
 def get_download_link(version: str, app_name: str, config: dict, arch: str = None) -> str:
     global _blocked_by_cloudflare
     _blocked_by_cloudflare = False
